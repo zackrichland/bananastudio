@@ -1,36 +1,104 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Banana Studio
 
-## Getting Started
+### A fast, reference-aware workspace for high-volume AI image creation
 
-First, run the development server:
+Banana Studio is a premium web workspace for generating creator assets directly with Google's Gemini image models. It replaces fragmented prompting and repeated uploads with a focused production environment built around reusable references, searchable output, and rapid iteration.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+The central product idea is **Elements**: named collections of reference images that can be invoked in a prompt with an `@` tag. A creator can define `@Host`, `@Product`, or `@Brand` once, then reuse those visual anchors across generations without rebuilding context every time.
+
+## Why it exists
+
+General-purpose AI interfaces are optimized for isolated chats, not creative production. They add friction when a workflow depends on the same person, product, or visual identity across dozens of assets.
+
+Banana Studio is designed for:
+
+- YouTube thumbnails and creator campaigns
+- UGC-style product imagery
+- Repeatable brand and character references
+- High-volume prompt iteration
+- A searchable visual memory of prior work
+
+## Core workflow
+
+```mermaid
+flowchart LR
+    A[Create reusable Elements] --> B[Write prompt with @ tags]
+    B --> C[Resolve reference image sets]
+    C --> D[Generate through Gemini API]
+    D --> E[Persist image and metadata]
+    E --> F[Search, inspect, download, or reuse]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Product capabilities
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Reference-aware prompting with reusable named Elements
+- Direct server-side access to Gemini image generation
+- Persistent generation history and asset metadata
+- Supabase-backed authentication, database, and storage
+- Dark, keyboard-friendly production interface
+- Prompt controls, generation states, and polished motion
+- Responsive gallery for review and reuse
+- Architecture for presets, search, and creator-specific workflows
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Technical architecture
 
-## Learn More
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Framework | Next.js 16, React 19, TypeScript | App Router UI and server-side boundaries |
+| Design system | Tailwind CSS 4, Radix UI, shadcn patterns | Accessible components and consistent styling |
+| Motion | Framer Motion | Generation feedback and interface transitions |
+| Backend | Supabase SSR, Postgres, Auth | Sessions and durable application data |
+| Media | Supabase Storage | Element references and generated assets |
+| Generation | Google Gemini API | Multimodal image creation |
 
-To learn more about Next.js, take a look at the following resources:
+## Data model
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The product is organized around three durable concepts:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Elements** — named reference collections for a person, product, object, or brand
+- **Generations** — prompt, settings, model metadata, output URL, and lifecycle state
+- **Assets** — uploaded or generated images stored independently from UI state
 
-## Deploy on Vercel
+That separation allows references to be reused across generations, model providers to evolve, and the gallery to remain queryable as output volume grows.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Engineering highlights
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Prompt preprocessing:** `@` references resolve into structured image context before the model request is assembled.
+- **Server-side model access:** API calls are kept behind application routes rather than exposed directly from the browser.
+- **Durable creative memory:** prompts and outputs become searchable product data, not disposable chat history.
+- **Progressive workflow:** the interface starts simple while the underlying schema supports presets, richer search, and multiple model backends.
+- **Intentional UX:** the prompt is the center of gravity; the grid becomes the memory of the user's creative output.
+
+## Repository guide
+
+```text
+src/app/            Next.js routes, layouts, and server actions
+src/components/     Workspace, gallery, dialogs, and shared UI
+src/lib/            Supabase, generation, and utility boundaries
+supabase/           Database migrations and backend configuration
+docs/               Model-provider integration notes
+PROJECT_OVERVIEW.md Product decisions and implementation context
+```
+
+## Local development
+
+Requirements: Node.js 20+, npm, Supabase, and access to a supported Gemini image model.
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+The application runs at `http://localhost:3000`. Client-safe Supabase configuration and server-only model credentials are documented in `.env.example`.
+
+## Implementation status
+
+Banana Studio is an active product build with the primary workspace, Elements concept, Supabase foundation, and Gemini integration architecture in place. The next layer is operational depth: richer search, saved presets, usage controls, and production observability.
+
+## What this project demonstrates
+
+- Turning a model API into a repeatable user workflow instead of a thin demo
+- Designing a data model around user intent and asset reuse
+- Building across frontend, server, storage, authentication, and AI boundaries
+- Balancing a strong product point of view with an extensible technical foundation
